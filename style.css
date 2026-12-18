@@ -1,0 +1,119 @@
+:root { --bg:#0f2a1d; --bg2:#173d2a; --card:#fdf8ee; --ink:#1d1d1d; --gold:#f2c14e; --red:#d7263d; --green:#2bb673; --muted:#9fbfae; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: radial-gradient(ellipse at top, var(--bg2), var(--bg) 70%) fixed; color:#fff;
+  font-family:"M PLUS Rounded 1c", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; cursor: pointer; border: 0; }
+.hidden { display:none !important; }
+.muted { color: var(--muted); }
+.localbadge { position:fixed; right:8px; bottom:8px; font-size:11px; background:#0008; color:var(--gold); padding:3px 8px; border-radius:99px; pointer-events:none; }
+.soundbtn { position:fixed; left:12px; bottom:12px; background:var(--gold); color:var(--ink); font-weight:800; padding:10px 16px; border-radius:99px; z-index:5; }
+
+/* トップ */
+.landing #app { max-width:480px; margin:0 auto; padding:32px 16px; display:grid; gap:14px; }
+.landing h1 { font-size:24px; margin:0; }
+.bigbtn { display:block; padding:18px; border-radius:14px; background:var(--card); color:var(--ink); text-decoration:none; font-weight:800; font-size:18px; }
+
+/* ガチャ機械 */
+.gm { display:block; width:150px; height:auto; margin:4px auto 0; }
+.gm .handle { transform-box:fill-box; transform-origin:center; }
+.spin .gm .handle { animation:gturn .5s linear infinite; }
+.spin .gm .balls { animation:gshake .18s linear infinite; }
+.gm .cap { opacity:0; }
+.drop .gm .cap { animation:gdrop .5s ease-out forwards; }
+@keyframes gturn { to { transform:rotate(360deg); } }
+@keyframes gshake { 0%{transform:translate(0,0)} 25%{transform:translate(2px,-2px)} 50%{transform:translate(-2px,1px)} 75%{transform:translate(1px,2px)} 100%{transform:translate(0,0)} }
+@keyframes gdrop { 0%{opacity:1;transform:translateY(-14px)} 70%{opacity:1;transform:translateY(4px)} 100%{opacity:1;transform:translateY(0)} }
+@keyframes pop { 0%{transform:scale(.3) rotate(-8deg);opacity:0} 100%{transform:scale(1) rotate(-3deg);opacity:1} }
+@media (prefers-reduced-motion:reduce) { * { animation:none !important; } .gm .cap { opacity:1; } }
+
+.num { display:inline-block; font-weight:800; line-height:1.05; background:var(--gold); color:var(--ink); border:5px solid #fff; border-radius:28px; padding:.05em .35em; transform:rotate(-3deg); box-shadow:4px 6px 0 #0006; animation:pop .5s cubic-bezier(.3,1.6,.5,1); }
+.num small { font-size:.4em; margin-left:.1em; }
+
+/* プレイヤー */
+.player #app { max-width:480px; margin:0 auto; padding:16px 14px 80px; }
+.player h1 { font-size:20px; margin:0 0 6px; color:var(--gold); }
+.player .lead { margin:4px 0 12px; font-size:14px; color:var(--muted); }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+.chip { background:var(--card); color:var(--ink); border-radius:12px; padding:8px 12px; font-weight:800; font-size:15px; display:flex; flex-direction:column; align-items:center; min-width:76px; border:3px solid transparent; }
+.chip small { font-size:11px; font-weight:700; color:#666; }
+.chip[aria-pressed="true"] { border-color:var(--red); background:#fff0c9; }
+.chip.done { background:#2a5a44; color:#cfe9db; cursor:default; }
+.chip.done small { color:#9fd4b9; }
+.g-go { display:block; width:100%; margin:14px 0 6px; font-size:22px; font-weight:800; min-height:64px; border-radius:99px; border:4px solid #fff; background:var(--red); color:#fff; box-shadow:3px 5px 0 #0006; }
+.g-go:disabled { opacity:.4; }
+.g-who { text-align:center; margin:8px 0; font-weight:800; }
+.g-roll { font-size:56px; font-weight:800; text-align:center; min-height:70px; margin-top:6px; color:var(--gold); }
+.g-res { text-align:center; margin:14px 0; }
+.g-res .num { font-size:96px; }
+.g-res p { margin:14px 0 0; font-weight:800; font-size:18px; }
+.board { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:16px; }
+.board div { background:#0004; border:2px dashed #fff3; border-radius:10px; padding:6px 10px; font-size:13px; display:flex; gap:8px; align-items:center; }
+.board div b { font-size:18px; color:var(--gold); min-width:26px; }
+.board div.on { background:var(--card); color:var(--ink); border:2px solid var(--gold); }
+.board div.me { background:var(--gold); }
+
+/* スクリーン */
+.screen #app { height:100vh; display:grid; grid-template-columns:1.5fr 1fr; grid-template-rows:auto 1fr; gap:2vh 2vw; padding:2vh 2vw; }
+.screen header { grid-column:1/3; display:flex; justify-content:space-between; align-items:baseline; }
+.screen .title { font-size:3.4vh; font-weight:800; color:var(--gold); }
+.screen .count { font-size:3vh; font-weight:800; }
+.stage { background:#0004; border-radius:2vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2vh 2vw; gap:1.5vh; min-height:0; position:relative; overflow:hidden; }
+.stage .gm { width:min(26vh,22vw); }
+.stage .sub { font-size:3.2vh; font-weight:800; }
+.stage .who { font-size:7vh; font-weight:800; }
+.stage .who small { font-size:.5em; font-weight:700; }
+.stage .huge { font-size:30vh; }
+.stage .ask { font-size:4.4vh; font-weight:800; color:var(--gold); }
+.stage .roll { font-size:14vh; font-weight:800; color:var(--gold); min-height:16vh; }
+.stage .qr { background:#fff; padding:1vh; border-radius:1.2vh; line-height:0; }
+.stage .qr svg { width:min(22vh,18vw); height:auto; }
+.slots { display:grid; grid-template-columns:1fr 1fr; gap:1vh 1vw; align-content:start; overflow:hidden; }
+.slot { background:#0004; border:2px dashed #fff3; border-radius:1.2vh; padding:.6vh 1vw; display:flex; gap:1vw; align-items:center; font-size:2.6vh; font-weight:800; min-height:0; }
+.slot b { font-size:3.4vh; color:var(--gold); min-width:3.4vh; text-align:right; }
+.slot span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.slot.on { background:var(--card); color:var(--ink); border:2px solid var(--gold); }
+.slot.now { background:var(--gold); animation:pop .5s cubic-bezier(.3,1.6,.5,1); }
+.flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+.flash.go { animation:flash .8s ease-out; }
+@keyframes flash { 0%{opacity:.9} 100%{opacity:0} }
+
+/* 司会 */
+.host #app { max-width:520px; margin:0 auto; padding:16px 14px 80px; }
+.host h1 { font-size:20px; margin:0 0 8px; color:var(--gold); }
+.host .row { display:flex; align-items:center; gap:10px; background:#0004; border-radius:12px; padding:8px 12px; margin:6px 0; }
+.host .row b { min-width:34px; color:var(--gold); font-size:20px; text-align:center; }
+.host .row .nm { flex:1; font-weight:800; }
+.host .btn { background:var(--card); color:var(--ink); font-weight:800; padding:6px 12px; border-radius:10px; font-size:13px; }
+.host .btn.danger { background:var(--red); color:#fff; }
+.host .btn.gold { background:var(--gold); }
+.host .hint { font-size:13px; color:var(--muted); }
+.board div.me b { color:var(--ink); }
+.slot.now b { color:var(--ink); }
+
+/* アイコン */
+.av { position:relative; display:inline-flex; align-items:center; justify-content:center; width:2.4em; height:2.4em; border-radius:50%; background:#3b7a5c; border:.12em solid #fff; overflow:hidden; flex:none; font-weight:800; font-style:normal; vertical-align:middle; }
+.av img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.av i { font-style:normal; }
+.av.sm { width:3.6vh; height:3.6vh; font-size:2vh; border-width:2px; }
+.av.xl { width:120px; height:120px; font-size:48px; }
+.av.xxl { width:min(26vh,200px); height:min(26vh,200px); font-size:10vh; }
+.player .av.xxl { width:180px; height:180px; font-size:72px; }
+.av.huge { width:min(36vh,30vw); height:min(36vh,30vw); font-size:14vh; border-width:6px; box-shadow:0 1vh 3vh #0008; }
+.av.pop { animation:popf .55s cubic-bezier(.3,1.6,.5,1); }
+@keyframes popf { 0%{transform:scale(.2) rotate(-12deg);opacity:0} 100%{transform:scale(1) rotate(0);opacity:1} }
+.g-face { text-align:center; min-height:130px; margin-top:6px; }
+.g-res .av { margin:0 auto; display:flex; }
+.chip .av { width:44px; height:44px; font-size:18px; margin-bottom:3px; border-width:2px; }
+.chip.done .av { opacity:.6; }
+.sface { min-height:min(26vh,200px); display:flex; align-items:center; justify-content:center; }
+.small { font-size:13px; }
+/* スクリーンの一覧を 16人ぶん入るように */
+.slots { grid-template-columns:1fr; gap:.7vh; }
+.slot { font-size:2.3vh; padding:.3vh 1vw; gap:.8vw; }
+.slot span { flex:0 1 auto; max-width:9vw; }
+.slot em { font-style:normal; color:var(--gold); }
+.slot.on span { color:var(--ink); } .slot.now span { color:var(--ink); }
+.host .row .av { width:34px; height:34px; font-size:14px; border-width:2px; }
+.host .nm em { font-style:normal; color:var(--gold); }
+.slot.now em { color:var(--ink); }
