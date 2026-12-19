@@ -1,4 +1,5 @@
-import { openStore } from "./store.js?v=1";
+import { openStore } from "./store.js?v=7";
+import { initStage } from "./stage.js?v=7";
 
 // プレゼント交換ガチャ：名前をえらんでガチャを回すと、「だれのプレゼントをもらうか」が1人決まる（自分は出ない・かぶらない）。
 // データ: rooms/<room>/draws/<id> = {g, t} … 引いた結果（g＝もらうプレゼントを持ってきた人の id）
@@ -99,6 +100,7 @@ function render() { renderers.forEach((f) => f()); }
 async function main() {
   document.body.classList.add(role || "landing");
   store = await openStore(room);
+  initStage("gacha", room, role);
   if (store.mode === "local") {
     const b = document.createElement("div");
     b.className = "localbadge"; b.textContent = "ローカルモード（このPC内だけ）";

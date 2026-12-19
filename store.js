@@ -1,6 +1,6 @@
 // データ置き場の抽象化。Firebase Realtime Database か、ローカル（localStorage）のどちらか。
 // API: subscribe(cb) / set(path, val) / update({ "a/b": v, ... }) / txn(path, fn) / now()
-import { firebaseConfig } from "./firebase-config.js?v=1";
+import { firebaseConfig } from "./firebase-config.js?v=7";
 
 function setPath(obj, path, val) {
   const keys = path.split("/").filter(Boolean);
@@ -77,9 +77,9 @@ function parentStore() {
 
 async function firebaseStore(room) {
   const V = "10.12.2";
-  const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const { initializeApp, getApps, getApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
   const db_ = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`);
-  const app = initializeApp(firebaseConfig);
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   const db = db_.getDatabase(app);
   const root = "rooms/" + room;
   let offset = 0;
