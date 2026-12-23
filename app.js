@@ -71,9 +71,13 @@ const MACHINE = `<svg class="gm" viewBox="0 0 150 170" aria-hidden="true">
 // ---------- ガチャ本体 ----------
 // 相手の決定は Firebase のトランザクション1回。同時に引いても、かぶらず、同じ人が2回引くこともできない。
 // 自分のプレゼントは出ない。最後の1人が「自分のしか残ってない」にならないよう、残り2人のときだけ調整する。
+// 1人ずつ回す：だれかが回し始めてから TURN_MS の間は、ほかの人は回せない（結果をスクリーンに残すため）。
+const TURN_MS = 8000; // 回す 約3秒 ＋ 結果を見せる 約5秒
+const heldBy = (sp, id) => (sp && sp.id !== id && store.now() - sp.t < TURN_MS ? sp.id : "");
 async function draw(id) {
   if (draws()[id]) return draws()[id];
-  await store.set("spin", { id, t: store.now() });
+  const mine = await store.txn("spin", (cur) => (heldBy(cur, id) ? undefined : { id, t: store.now() }));
+  if (!mine) return undefined; // 先に回した人がいる
   await wait(2600); // 演出の時間（ハンドルを回す）
   await store.txn("draws", (cur) => {
     cur = cur || {};
@@ -128,6 +132,7 @@ function Player() {
 
   const paint = () => {
     const D = draws(), mine = me && D[me], left = PEOPLE.filter((p) => !D[p.id]);
+    const held = heldBy(S.spin, me); paint.held = held;
     let h = "";
     if (phase === "spin") {
       h = `<div class="spin drop">${MACHINE}</div><div class="g-face" id="face">${av("", "xl")}</div><p class="g-who">${esc(nameOf(me))}さんがもらうのは……</p>`;
@@ -142,7 +147,7 @@ function Player() {
           const d = D[p.id];
           return `<button class="chip${d ? " done" : ""}" data-a="me" data-id="${p.id}" aria-pressed="${p.id === me}"${d ? " disabled" : ""}>${av(p.id)}${esc(p.name)}<small>${d ? "引いた✓" : "まだ"}</small></button>`;
         }).join("") + `</div>
-        <button class="g-go" data-a="go"${!me || mine ? " disabled" : ""}>${mine ? `もう引いたよ（${esc(nameOf(mine.g))}さんの）` : "② ガチャを回す！"}</button>`;
+        <button class="g-go" data-a="go"${!me || mine || held ? " disabled" : ""}>${mine ? `もう引いたよ（${esc(nameOf(mine.g))}さんの）` : held ? `いま${esc(nameOf(held))}さんの番だよ` : "② ガチャを回す！"}</button>`;
     }
     stage.innerHTML = h;
   };
@@ -157,9 +162,10 @@ function Player() {
       phase = "spin"; paint();
       const t = faceTicker(() => document.getElementById("face"));
       try { await draw(me); } finally { clearInterval(t); }
-      phase = "open"; paint();
+      phase = draws()[me] ? "open" : ""; paint();
     }
   });
+  setInterval(() => { if (phase !== "spin" && heldBy(S.spin, me) !== paint.held) paint(); }, 300); // 順番が空いたらボタンを戻す
   paint();
 }
 
@@ -179,7 +185,7 @@ function Screen() {
     if (fresh) { shownT = L.t; sfx.fanfare(); }
     const sp = S.spin;
     const spinning = sp && store.now() - sp.t < 9000 && !D[sp.id] && !fresh;
-    const key = JSON.stringify([spinning ? sp.id + ":" + sp.t : 0, L && L.id, L && L.t, fresh]);
+    const key = JSON.stringify([spinning ? sp.id + ":" + sp.t : 0, L && L.id, L && L.t]); // fresh は入れない（結果のアニメが2回出るため）
     if (key !== lastKey) {
       lastKey = key; clearInterval(ticker);
       if (spinning) {
@@ -213,24 +219,29 @@ function Host() {
   const list = document.getElementById("list");
   let busy = false, ask = false;
   const paint = () => {
-    const D = draws();
+    const D = draws(), held = heldBy(S.spin, ""); paint.held = held;
     list.innerHTML = PEOPLE.map((p) => {
       const d = D[p.id];
       return `<div class="row">${av(p.id, "sm")}<span class="nm">${esc(p.name)}${d ? ` <em>→</em> ${esc(nameOf(d.g))}` : ""}</span>` +
-        (d ? `<button class="btn" data-a="undo" data-id="${p.id}">取り消し</button>` : `<button class="btn gold" data-a="draw" data-id="${p.id}"${busy ? " disabled" : ""}>代わりに引く</button>`) + `</div>`;
+        (d ? `<button class="btn" data-a="undo" data-id="${p.id}">取り消し</button>` : `<button class="btn gold" data-a="draw" data-id="${p.id}"${busy || held ? " disabled" : ""}>代わりに引く</button>`) + `</div>`;
     }).join("");
     document.getElementById("reset").textContent = ask ? "ほんとに全部消す？（もう一度押す）" : "ぜんぶやり直す";
   };
   renderers.push(paint);
   list.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
-    if (b.dataset.a === "undo") await store.set("draws/" + b.dataset.id, null);
+    if (b.dataset.a === "undo") {
+      const id = b.dataset.id;
+      await store.set("draws/" + id, null);
+      if (S.spin?.id === id) await store.set("spin", null); // 取り消した人が「回してる」に戻って見えないように
+    }
     else if (b.dataset.a === "draw") { busy = true; paint(); try { await draw(b.dataset.id); } finally { busy = false; paint(); } }
   });
   document.getElementById("reset").onclick = async () => {
     if (!ask) { ask = true; paint(); setTimeout(() => { ask = false; paint(); }, 4000); return; }
     ask = false; await store.set("draws", null); await store.set("spin", null); paint();
   };
+  setInterval(() => { if (heldBy(S.spin, "") !== paint.held) paint(); }, 300);
   paint();
 }
 

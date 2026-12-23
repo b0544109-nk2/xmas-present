@@ -122,3 +122,8 @@ button { font: inherit; cursor: pointer; border: 0; }
 .hashtag { font-weight:800; color:#fff; opacity:.9; letter-spacing:.02em; }
 .screen .hashtag { font-size:3vh; color:var(--gold); }
 .player .hashtag, .landing .hashtag { font-size:14px; color:var(--muted); margin:-2px 0 8px; }
+
+/* 「ガチャを回す」はスマホの画面の下に固定 */
+.player .g-go { position:sticky; bottom:calc(14px + env(safe-area-inset-bottom, 0px)); z-index:4; }
+.player .g-go:disabled { opacity:1; background:#6b7a72; color:#e6eee9; }
+.host .btn:disabled { opacity:.4; }
