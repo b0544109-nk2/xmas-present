@@ -117,3 +117,8 @@ button { font: inherit; cursor: pointer; border: 0; }
 .host .row .av { width:34px; height:34px; font-size:14px; border-width:2px; }
 .host .nm em { font-style:normal; color:var(--gold); }
 .slot.now em { color:var(--ink); }
+
+/* ハッシュタグ */
+.hashtag { font-weight:800; color:#fff; opacity:.9; letter-spacing:.02em; }
+.screen .hashtag { font-size:3vh; color:var(--gold); }
+.player .hashtag, .landing .hashtag { font-size:14px; color:var(--muted); margin:-2px 0 8px; }

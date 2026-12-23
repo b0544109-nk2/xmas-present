@@ -123,7 +123,7 @@ function Landing() {
 function Player() {
   let me = localStorage.getItem("xmaspresent:me:" + room) || "";
   let phase = ""; // "" | spin | open
-  app.innerHTML = `<h1>🎁 プレゼント交換ガチャ</h1><div id="stage"></div>`;
+  app.innerHTML = `<h1>🎁 プレゼント交換ガチャ</h1><div class="hashtag">#ゆるクリパ2026</div><div id="stage"></div>`;
   const stage = document.getElementById("stage");
 
   const paint = () => {
@@ -165,7 +165,7 @@ function Player() {
 
 // ---------- スクリーン（プロジェクター） ----------
 function Screen() {
-  app.innerHTML = `<header><div class="title">🎄 プレゼント交換ガチャ</div><div class="count" id="count"></div></header>
+  app.innerHTML = `<header><div class="title">🎄 プレゼント交換ガチャ</div><div class="hashtag">#ゆるクリパ2026</div><div class="count" id="count"></div></header>
     <div class="stage" id="stage"></div><div class="slots" id="slots"></div>`;
   soundButton();
   const stage = document.getElementById("stage"), slots = document.getElementById("slots"), count = document.getElementById("count");
