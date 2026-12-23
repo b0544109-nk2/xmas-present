@@ -32,10 +32,10 @@ export async function initStage(app, room, role) {
   if (role === "host") {
     const css = document.createElement("style");
     css.textContent = `
-      body.host { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+      .stagespace { height: calc(130px + env(safe-area-inset-bottom, 0px)); }
       .stagebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
         padding: 10px max(12px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)); background: #081a10ee; border-top: 1px solid #ffffff22; }
-      .stagebar button { font: inherit; font-weight: 800; font-size: 15px; padding: 14px 6px; border-radius: 12px; border: 2px solid #ffffff33; background: #ffffff14; color: #fff; cursor: pointer; }
+      .stagebar button { font: inherit; font-weight: 800; font-size: 13px; padding: 14px 4px; border-radius: 12px; border: 2px solid #ffffff33; background: #ffffff14; color: #fff; cursor: pointer; }
       .stagebar button.on { background: #f2c14e; color: #1d1d1d; border-color: #f2c14e; cursor: default; }
       .stagebar button.armed { background: #d7263d; border-color: #d7263d; }
       .stagebar .lbl { grid-column: 1 / -1; font-size: 11px; color: #9fbfae; text-align: center; margin-bottom: -4px; }`;
@@ -44,7 +44,10 @@ export async function initStage(app, room, role) {
     bar.className = "stagebar";
     bar.innerHTML = `<div class="lbl">みんなの画面を切り替え（スクリーン・全員のスマホ）</div>` +
       Object.entries(APPS).map(([k, a]) => `<button data-mode="${k}" class="${k === app ? "on" : ""}">${a.label}</button>`).join("");
-    document.body.appendChild(bar);
+    // 固定バーの分の空きを中身の最後に入れる（body の padding だと高さ100%のページで効かず、下のボタンが隠れる）
+    const space = document.createElement("div");
+    space.className = "stagespace";
+    document.body.append(space, bar);
     bar.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-mode]");
       if (!b || b.dataset.mode === app) return;

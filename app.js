@@ -1,5 +1,5 @@
 import { openStore } from "./store.js?v=7";
-import { initStage } from "./stage.js?v=7";
+import { initStage } from "./stage.js?v=12";
 
 // プレゼント交換ガチャ：名前をえらんでガチャを回すと、「だれのプレゼントをもらうか」が1人決まる（自分は出ない・かぶらない）。
 // データ: rooms/<room>/draws/<id> = {g, t} … 引いた結果（g＝もらうプレゼントを持ってきた人の id）
